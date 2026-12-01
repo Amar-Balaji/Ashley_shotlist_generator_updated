@@ -15,7 +15,6 @@ import {
   Search,
   X,
 } from "lucide-react";
-import Lenis from "lenis";
 import "./shortlistBoard.css";
 import type { ExcludedItem, ShortlistRow } from "../../lib/types";
 import {
@@ -379,6 +378,9 @@ export default function ShortlistBoard({
     syncingRef.current = false;
   }, []);
 
+  // Native board scrolling only. Lenis was removed here because transforming /
+  // virtualising this nested grid interferes with sticky column paint order and
+  // caused parent/child cells to visually overlap while scrolling.
   const setBoardRef = useCallback(
     (el: HTMLDivElement | null) => {
       const prevEl = boardElRef.current;
@@ -387,39 +389,13 @@ export default function ShortlistBoard({
         if (prevHandler) prevEl.removeEventListener("scroll", prevHandler);
         scrollHandlersRef.current.delete(prevEl);
       }
-      const prevLenis = (setBoardRef as any)._rec as { lenis: Lenis; raf: number } | undefined;
-      if (prevLenis) {
-        cancelAnimationFrame(prevLenis.raf);
-        prevLenis.lenis.destroy();
-        (setBoardRef as any)._rec = undefined;
-      }
       boardElRef.current = el;
       if (!el) return;
-      const content = el.firstElementChild as HTMLElement | null;
-      if (content) {
-        const lenis = new Lenis({
-          wrapper: el,
-          content,
-          eventsTarget: el,
-          orientation: "vertical",
-          gestureOrientation: "vertical",
-          smoothWheel: true,
-          syncTouch: true,
-          autoResize: true,
-        });
-        const rec = { lenis, raf: 0 };
-        const loop = (time: number) => {
-          lenis.raf(time);
-          rec.raf = requestAnimationFrame(loop);
-        };
-        rec.raf = requestAnimationFrame(loop);
-        (setBoardRef as any)._rec = rec;
-      }
       const onScroll = () => syncScrollLeft(el, el.scrollLeft);
       el.addEventListener("scroll", onScroll, { passive: true });
       scrollHandlersRef.current.set(el, onScroll);
     },
-    [syncScrollLeft],
+    [syncScrollLeft]
   );
 
   const subRefCallbacks = useRef<Map<string, (el: HTMLDivElement | null) => void>>(new Map());
