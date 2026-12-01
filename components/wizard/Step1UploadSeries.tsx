@@ -4,6 +4,7 @@ import { SeriesType, SUPPORTED_CATEGORIES, isSupportedCategory } from "../../lib
 import { scraperConfigured } from "../../lib/inriverApi";
 import FileDropzone from "./FileDropzone";
 import InriverFetch from "./InriverFetch";
+import LocalPimFetch from "./LocalPimFetch";
 import WizardLoading from "./WizardLoading";
 
 interface Step1Props {
@@ -70,6 +71,8 @@ export default function Step1UploadSeries({
             for now.
           </p>
         )}
+
+        {!pimFile && !isDetecting && <LocalPimFetch onFile={onFileSelect} />}
 
         {scraperConfigured && !pimFile && !isDetecting && (
           <InriverFetch onFile={onFileSelect} />

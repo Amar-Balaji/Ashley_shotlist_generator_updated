@@ -1185,3 +1185,44 @@ button {
     padding-left: 0;
   }
 }
+
+/* ---- PIM helper (Step 1: export from inRiver via local helper) ---- */
+.pim-helper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.pim-helper-status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.pim-helper-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+.pim-helper-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.pim-helper-dot.ok { color: var(--success); }
+.pim-helper-dot.ok::before { background: var(--success); }
+.pim-helper-dot.off { color: var(--danger); }
+.pim-helper-dot.off::before { background: var(--danger); }
+.pim-helper-retry { margin-left: 0.4rem; font-size: 0.8rem; }
+.pim-helper-form {
+  display: flex;
+  gap: 0.6rem;
+  width: 100%;
+}
+.pim-helper-form .inriver-input { flex: 1; min-width: 0; text-transform: uppercase; }
+.pim-helper-form .btn-ashley-primary { padding-inline: 1.4rem; }
+@media (max-width: 600px) {
+  .pim-helper-form { flex-direction: column; }
+}
