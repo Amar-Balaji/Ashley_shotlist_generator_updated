@@ -1057,3 +1057,47 @@ html,body { max-width:100%; overflow-x:hidden; }
     background-position: 9px 0, 9px 50%;
   }
 }
+
+/* ==========================================================================
+   Shot-name suggestion: ghost text inside the input box only
+   ========================================================================== */
+.bd-shot-editor {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+/* The real input sits on top, transparent, so the ghost text shows through */
+.bd-shot-editor .bd-shot-name {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background: transparent !important;
+}
+/* Ghost layer: same font and padding as the input, so the text lines up */
+.bd-shot-suggestion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 calc(0.4rem + 1px);
+  border-radius: 6px;
+  background: #ffffff;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #b5aa9b;
+}
+/* Hide the typed part in the ghost layer; only the remaining text shows */
+.bd-shot-suggestion-prefix {
+  visibility: hidden;
+}
+/* No hint line under the box */
+.bd-shot-suggestion-tip {
+  display: none !important;
+}
