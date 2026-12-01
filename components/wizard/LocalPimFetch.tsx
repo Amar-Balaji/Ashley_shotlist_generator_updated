@@ -11,7 +11,28 @@ import {
 import WizardLoading from "./WizardLoading";
 
 const POLL_MS = 1500;
+const LOAD_TIMEOUT_MS = 60000;
 const SERIES_RE = /^[A-Z0-9][A-Z0-9\-_]{1,30}$/;
+
+/** getHelperFile with a hard timeout so the spinner can never hang forever. */
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(
+      () => reject(new Error("The helper took too long to send the file. Select Load into Step 1 to retry.")),
+      ms
+    );
+    p.then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(t);
+        reject(e);
+      }
+    );
+  });
+}
 
 /**
  * Step 1 option: export the PIM sheet from inRiver through the helper running
@@ -23,9 +44,11 @@ export default function LocalPimFetch({ onFile }: { onFile: (file: File) => void
   const [online, setOnline] = useState<boolean | null>(null);
   const [series, setSeries] = useState("");
   const [job, setJob] = useState<HelperJob | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const onFileRef = useRef(onFile);
   onFileRef.current = onFile;
+  const loadedJobRef = useRef<number | null>(null);
 
   const check = async () => {
     setOnline(null);
@@ -36,7 +59,22 @@ export default function LocalPimFetch({ onFile }: { onFile: (file: File) => void
     if (open) check();
   }, [open]);
 
-  // Poll while the export runs; when it's done, load the file into Step 1.
+  // Pull the finished file from the helper and hand it to Step 1.
+  // Runs outside any effect cleanup, so a re-render can't cancel it.
+  const loadFile = async (s: string) => {
+    setLoading(true);
+    setError("");
+    try {
+      const file = await withTimeout(getHelperFile(s), LOAD_TIMEOUT_MS);
+      onFileRef.current(file);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't load the export.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Poll while the export runs.
   useEffect(() => {
     if (job?.state !== "running") return;
     let cancelled = false;
@@ -44,11 +82,9 @@ export default function LocalPimFetch({ onFile }: { onFile: (file: File) => void
       try {
         const next = await getHelperStatus();
         if (cancelled) return;
-        setJob(next);
-        if (next.state === "error") setError(next.error || "The export failed.");
-        // "done" is handled by the effect below. Loading the file here would be
-        // cancelled: setJob(next) re-runs this effect and its cleanup.
         if (next.state !== "running") clearInterval(timer);
+        if (next.state === "error") setError(next.error || "The export failed.");
+        setJob(next);
       } catch (err) {
         if (cancelled) return;
         clearInterval(timer);
@@ -63,23 +99,12 @@ export default function LocalPimFetch({ onFile }: { onFile: (file: File) => void
     };
   }, [job?.state]);
 
-  // Export finished: pull the file from the helper and hand it to Step 1.
-  // Keyed on the job id so each export is loaded exactly once.
-  const loadedJobRef = useRef<number | null>(null);
+  // Export finished: load it exactly once per job.
   useEffect(() => {
-    if (job?.state !== "done" || loadedJobRef.current === job.id) return;
+    if (!job || job.state !== "done" || loadedJobRef.current === job.id) return;
     loadedJobRef.current = job.id;
-    const series = job.series;
-    (async () => {
-      try {
-        const file = await getHelperFile(series);
-        onFileRef.current(file);
-      } catch (err) {
-        setJob(null);
-        setError(err instanceof Error ? err.message : "Couldn't load the export.");
-      }
-    })();
-  }, [job?.state, job?.id, job?.series]);
+    void loadFile(job.series);
+  }, [job?.state, job?.id]);
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,6 +138,7 @@ export default function LocalPimFetch({ onFile }: { onFile: (file: File) => void
   }
 
   const running = job?.state === "running";
+  const done = job?.state === "done";
 
   return (
     <div className="inriver-fetch pim-helper">
@@ -147,8 +173,17 @@ export default function LocalPimFetch({ onFile }: { onFile: (file: File) => void
             automatically when it&apos;s done.
           </p>
         </>
-      ) : job?.state === "done" ? (
+      ) : done && loading ? (
         <WizardLoading tagline="Loading the export…" />
+      ) : done ? (
+        <div className="pim-helper-form">
+          <button type="button" className="btn-ashley-primary" onClick={() => loadFile(job!.series)}>
+            Load into Step 1
+          </button>
+          <button type="button" className="btn-ashley-outline" onClick={reset}>
+            New export
+          </button>
+        </div>
       ) : (
         <form className="pim-helper-form" onSubmit={run}>
           <input
