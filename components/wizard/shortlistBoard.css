@@ -1000,3 +1000,60 @@ html,body { max-width:100%; overflow-x:hidden; }
   .bd-parent.open .bd-sticky0::after{left:8px}
   .bd-subrow.bd-tree-child::before,.bd-add.bd-tree-child::before{left:-11px!important;width:11px!important}
 }
+
+/* ==========================================================================
+   Left gutter mask + connector that stays put when scrolling sideways
+   ========================================================================== */
+/* Let the frozen child Edit cell draw into the gutter to its left */
+.bd-sub-edit-head,
+.bd-sub-edit-cell {
+  overflow: visible !important;
+}
+/* Solid strip covering the gutter, with the orange connector drawn on it */
+.bd-sub-edit-head::before,
+.bd-sub-edit-cell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -28px;
+  width: 28px;
+  background-color: var(--paper);
+  pointer-events: none;
+  z-index: 1;
+}
+/* Header row: vertical line only */
+.bd-sub-edit-head::before {
+  background-image: linear-gradient(var(--ashley-orange), var(--ashley-orange));
+  background-size: 2px 100%;
+  background-position: 12px 0;
+  background-repeat: no-repeat;
+}
+/* Every child row: vertical line + a branch into the row */
+.bd-sub-edit-cell::before {
+  background-image:
+    linear-gradient(var(--ashley-orange), var(--ashley-orange)),
+    linear-gradient(var(--ashley-orange), var(--ashley-orange));
+  background-size: 2px 100%, 16px 2px;
+  background-position: 12px 0, 12px 50%;
+  background-repeat: no-repeat;
+}
+/* Turn off the old connectors, which scrolled away with the table */
+.bd-subwrap::before,
+.bd-subrow.bd-tree-child::before {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  .bd-sub-edit-head::before,
+  .bd-sub-edit-cell::before {
+    left: -22px;
+    width: 22px;
+  }
+  .bd-sub-edit-head::before {
+    background-position: 9px 0;
+  }
+  .bd-sub-edit-cell::before {
+    background-size: 2px 100%, 13px 2px;
+    background-position: 9px 0, 9px 50%;
+  }
+}
