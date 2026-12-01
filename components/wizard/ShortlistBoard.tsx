@@ -432,11 +432,6 @@ export default function ShortlistBoard({
       scrollHandlersRef.current.forEach((handler, el) => el.removeEventListener("scroll", handler));
       scrollHandlersRef.current.clear();
       subElsRef.current.clear();
-      const prev = (setBoardRef as any)._rec as { lenis: Lenis; raf: number } | undefined;
-      if (prev) {
-        cancelAnimationFrame(prev.raf);
-        prev.lenis.destroy();
-      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
