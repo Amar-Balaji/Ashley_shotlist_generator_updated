@@ -46,11 +46,9 @@ export default function LocalPimFetch({ onFile }: { onFile: (file: File) => void
         if (cancelled) return;
         setJob(next);
         if (next.state === "error") setError(next.error || "The export failed.");
-        if (next.state === "done") {
-          clearInterval(timer);
-          const file = await getHelperFile(next.series);
-          if (!cancelled) onFileRef.current(file);
-        }
+        // "done" is handled by the effect below. Loading the file here would be
+        // cancelled: setJob(next) re-runs this effect and its cleanup.
+        if (next.state !== "running") clearInterval(timer);
       } catch (err) {
         if (cancelled) return;
         clearInterval(timer);
@@ -64,6 +62,24 @@ export default function LocalPimFetch({ onFile }: { onFile: (file: File) => void
       clearInterval(timer);
     };
   }, [job?.state]);
+
+  // Export finished: pull the file from the helper and hand it to Step 1.
+  // Keyed on the job id so each export is loaded exactly once.
+  const loadedJobRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (job?.state !== "done" || loadedJobRef.current === job.id) return;
+    loadedJobRef.current = job.id;
+    const series = job.series;
+    (async () => {
+      try {
+        const file = await getHelperFile(series);
+        onFileRef.current(file);
+      } catch (err) {
+        setJob(null);
+        setError(err instanceof Error ? err.message : "Couldn't load the export.");
+      }
+    })();
+  }, [job?.state, job?.id, job?.series]);
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
