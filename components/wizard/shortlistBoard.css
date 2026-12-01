@@ -1,0 +1,1288 @@
+/* ---- Step 4 SHORTLIST board (Monday-style, Ashley colours) ----
+   Uses the palette variables from globals.css (--ink, --sand, --line,
+   --ashley-orange ...). Imported only by ShortlistBoard.tsx. */
+
+.bd-panel {
+  max-width: 1180px;
+}
+
+.bd-wrap {
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.bd-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--ashley-orange-deep);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+.bd-group-title span {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.bd-board {
+  overflow: auto;
+  max-height: 70vh;
+  font-size: 0.82rem;
+  /* Default OS scrollbar reserves a thick plain-gray gutter below the last
+     row (visible whenever the table is wider than the board) which reads as
+     ugly dead space. Slim themed scrollbar instead. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.bd-board::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.bd-board::-webkit-scrollbar-track {
+  background: transparent;
+}
+.bd-board::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}
+.bd-board::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-soft);
+}
+
+.bd-table-lock {
+  /* Fixed total width from shared column tracks — header + body share one ruler */
+  box-sizing: border-box;
+}
+
+.bd-row {
+  display: grid;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--line);
+  /* grid-template-columns set inline from one shared track — header + body identical */
+  width: max-content;
+}
+
+.bd-cell {
+  box-sizing: border-box;
+  /* CRITICAL: default min-width:auto lets content blow past fixed tracks and
+     misalign header vs children (SHOTLIST / ASSIGNED TO). Force track size. */
+  min-width: 0 !important;
+  max-width: none;
+  width: auto;
+  min-height: 38px;
+  padding: 0 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* header */
+.bd-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--sand);
+  border-bottom: 1.5px solid var(--ink);
+}
+.bd-head .bd-cell {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: var(--sand);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  /* header cells are NOT sticky — sticky Item was painting over PM */
+  position: relative;
+  z-index: 1;
+}
+.bd-head-label {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.bd-head .bd-head-pm {
+  justify-content: center;
+}
+.bd-head .bd-head-pm .bd-head-label {
+  text-align: center;
+  overflow: visible;
+}
+
+/* sticky Edit + Item on BODY rows only (not header) */
+.bd-parent .bd-sticky0,
+.bd-row:not(.bd-head) .bd-sticky0 {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #ffffff;
+  border-left: 4px solid var(--ashley-orange);
+  overflow: hidden;
+}
+.bd-parent.open .bd-sticky0,
+.bd-parent:hover .bd-sticky0 {
+  background: #fff6ea;
+}
+.bd-parent .bd-sticky1,
+.bd-row:not(.bd-head) .bd-sticky1 {
+  position: sticky;
+  left: 104px; /* matches EDIT_COL */
+  z-index: 2;
+  background: #ffffff;
+  justify-content: flex-start;
+  overflow: hidden;
+  box-shadow: 1px 0 0 0 var(--line);
+}
+.bd-parent.open .bd-sticky1,
+.bd-parent:hover .bd-sticky1 {
+  background: #fff6ea;
+}
+/* header Edit / Item freeze the same way as body rows, so on horizontal
+   scroll EDIT + ITEM stay put while PM / Status / ... slide underneath. */
+.bd-head .bd-sticky0,
+.bd-head .bd-sticky1 {
+  position: sticky;
+  background: var(--sand);
+}
+.bd-head .bd-sticky0 {
+  left: 0;
+  border-left: 4px solid var(--ashley-orange);
+  box-shadow: none;
+}
+.bd-head .bd-sticky1 {
+  left: 104px; /* matches EDIT_COL */
+  box-shadow: 1px 0 0 0 var(--line);
+}
+.bd-actions-head {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  justify-content: center;
+}
+.bd-row-actions {
+  gap: 0.35rem;
+  justify-content: center;
+  padding: 0 0.35rem;
+  flex-wrap: nowrap;
+}
+.bd-row-edit,
+.bd-row-confirm,
+.bd-row-cancel {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 7px;
+  padding: 0;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+.bd-row-edit:hover:not(:disabled) {
+  color: var(--ashley-orange-deep);
+  border-color: var(--ashley-orange);
+  background: #fff6ea;
+}
+.bd-row-edit:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.bd-row-edit-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+.bd-row-confirm {
+  color: #ffffff;
+  background: var(--success, #3f9142);
+  border-color: #2f6e32;
+}
+.bd-row-confirm:hover {
+  filter: brightness(0.95);
+}
+.bd-row-cancel {
+  background: #ffffff;
+}
+.bd-row-cancel:hover {
+  color: var(--danger, #c73f3f);
+  border-color: var(--danger, #c73f3f);
+  background: #fbeaea;
+}
+.bd-row-editing,
+.bd-row-editing .bd-sticky0,
+.bd-row-editing .bd-sticky1 {
+  background: #fff6ea;
+}
+.bd-edit-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.bd-edit-hint strong {
+  color: var(--ashley-orange-deep);
+  font-family: var(--font-mono);
+}
+.bd-head .bd-sticky0,
+.bd-head .bd-sticky1 {
+  z-index: 5;
+}
+
+/* parent rows */
+.bd-parent {
+  background: #ffffff;
+}
+.bd-parent .bd-sticky0,
+.bd-parent .bd-sticky1 {
+  background: #ffffff;
+}
+.bd-parent:hover,
+.bd-parent:hover .bd-sticky0,
+.bd-parent:hover .bd-sticky1 {
+  background: #fff6ea;
+}
+.bd-parent.open,
+.bd-parent.open .bd-sticky0,
+.bd-parent.open .bd-sticky1 {
+  background: #fff6ea;
+}
+
+.bd-toggle {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 6px;
+}
+.bd-toggle:hover {
+  background: var(--sand);
+}
+.bd-toggle:focus-visible {
+  outline: 2px solid var(--ashley-orange);
+}
+
+.bd-name {
+  gap: 0.5rem;
+}
+.bd-name-text {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink);
+}
+.bd-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.05rem 0.45rem;
+  border-radius: 6px;
+  background: var(--sand);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+}
+
+/* subitems — header + every child share ONE grid template (set inline) */
+.bd-subwrap {
+  box-sizing: border-box;
+  display: flex; /* spacer + .bd-sub side by side, spacer stretches to full height via default align-items:stretch */
+  padding: 0.6rem 0 0.9rem 0;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--ink);
+  /* NOTE: must stay overflow:visible. Any overflow-x other than visible here
+     makes THIS the nearest "scrolling box" for position:sticky children,
+     instead of .bd-board (the single real horizontal scroller for the whole
+     board). That hijacking is what broke the Edit/Shotlist freeze — the
+     sub table never actually scrolled on its own (it's exactly as wide as
+     .bd-table-lock), so sticky bound to it never appeared to move/stick.
+     .bd-board scrolls this whole block sideways instead. */
+  overflow: visible;
+  width: max-content;
+  min-width: 100%;
+}
+/* Real element (not just padding) covering the 104px indent under the
+   parent's EDIT_COL. Must be an opaque sticky element itself — otherwise,
+   once scrolled, non-sticky child columns (e.g. Assigned To) slide underneath
+   this blank strip and show through to the left of the sticky Edit column. */
+.bd-sub-pad {
+  flex: 0 0 104px;
+  width: 104px;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--paper);
+  /* orange accent lives here now (not on .bd-sub) — .bd-sub's own left border
+     sits right under the sticky Edit column and is invisible at rest/scroll */
+  border-right: 4px solid var(--ashley-orange);
+}
+.bd-sub {
+  box-sizing: border-box;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  /* NOTE: must stay overflow:visible — overflow:hidden here would make this
+     the nearest "scrolling box" ancestor for position:sticky children
+     instead of .bd-subwrap (the element that actually scrolls), which
+     breaks the Edit/Shotlist freeze entirely. Corners are clipped per-row
+     instead (first/last row border-radius) so we don't need overflow here. */
+  overflow: visible;
+  /* total width set inline from subTableWidth so header ruler = body ruler */
+  width: max-content;
+}
+.bd-subhead:first-child {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+.bd-subrow:last-child {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+.bd-subhead,
+.bd-subrow {
+  /* same template string applied inline — do not override tracks here */
+  box-sizing: border-box;
+}
+.bd-subhead {
+  background: var(--sand);
+}
+.bd-subhead .bd-cell {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: var(--sand);
+}
+/* Freeze Edit + Shotlist on the sub (child) table — same idea as the parent
+   board: EDIT + SHOTLIST stay put, everything else scrolls underneath. */
+.bd-sub-edit-head,
+.bd-sub-edit-cell {
+  position: sticky;
+  /* .bd-subwrap has padding-left:104px (indents the nested table under the
+     parent's Item column), but the real scrolling ancestor is .bd-board, so
+     sticky "left" must be measured from the BOARD's edge, not the subwrap's
+     padding box. Without adding that 104px back here, the column only starts
+     sticking after scrolling past 104px instead of immediately. */
+  left: 104px; /* matches parent EDIT_COL, i.e. .bd-subwrap's padding-left */
+  z-index: 3;
+  background: #ffffff;
+  justify-content: center;
+  padding: 0 0.3rem;
+  gap: 0.35rem;
+}
+.bd-subhead .bd-sub-edit-head {
+  z-index: 5;
+  background: var(--sand);
+}
+.bd-sticky-sub {
+  position: sticky;
+  left: 180px; /* 104px (.bd-subwrap padding-left, matches parent EDIT_COL) + 76px SUB_EDIT_COL */
+  z-index: 2;
+  justify-content: flex-start;
+  background: #ffffff;
+  box-shadow: 1px 0 0 0 var(--line);
+}
+.bd-row.bd-subhead .bd-sticky-sub {
+  position: sticky;
+  left: 180px;
+  z-index: 5;
+  background: var(--sand);
+}
+.bd-subrow {
+  background: #ffffff;
+}
+.bd-subrow .bd-sub-edit-cell,
+.bd-subrow .bd-sticky-sub {
+  background: #ffffff;
+}
+.bd-subrow:hover,
+.bd-subrow:hover .bd-sub-edit-cell,
+.bd-subrow:hover .bd-sticky-sub {
+  background: #fff6ea;
+}
+.bd-row-editing.bd-subrow .bd-sub-edit-cell,
+.bd-row-editing.bd-subrow .bd-sticky-sub {
+  background: #fff6ea;
+}
+.bd-subrow.fixed .bd-fixed-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* inputs */
+.bd-input {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--ink);
+  text-align: center;
+}
+.bd-input:hover {
+  border-color: var(--line);
+  background: #ffffff;
+}
+.bd-input:focus-visible {
+  outline: 2px solid var(--ashley-orange);
+  border-color: var(--ashley-orange);
+  background: #ffffff;
+}
+.bd-shot-name {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--link);
+  text-align: left;
+}
+.bd-date {
+  font-size: 0.76rem;
+}
+.bd-num {
+  max-width: 70px;
+}
+
+/* pills */
+.bd-pill,
+.bd-pill-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 30px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+.bd-pill-select {
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  text-align-last: center;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+}
+.bd-pill-select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.bd-pill-select option {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+/* person / Assigned To — centered in the column */
+.bd-cell-center {
+  justify-content: center;
+  text-align: center;
+}
+.bd-person {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+}
+.bd-person-center {
+  justify-content: center;
+  text-align: center;
+}
+.bd-person-center .bd-input {
+  text-align: center;
+  max-width: 100%;
+}
+.bd-person-placeholder {
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.bd-avatar {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ashley-orange);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bd-avatar.empty {
+  background: var(--sand);
+  color: var(--ink-soft);
+  border: 1px dashed var(--ink-soft);
+}
+.bd-person .bd-input {
+  text-align: center;
+}
+.bd-sub-edit-head {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  justify-content: center;
+}
+.bd-sub-edit-cell {
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+/* progress */
+.bd-progress {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+}
+.bd-progress-fill {
+  height: 100%;
+  background: var(--success);
+}
+.bd-progress span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bd-link {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.bd-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.bd-empty {
+  color: var(--ink-soft);
+}
+
+/* delete + add */
+.bd-del {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 6px;
+}
+.bd-del:hover {
+  color: var(--danger);
+  background: #fbeaea;
+}
+.bd-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  color: var(--ink-soft);
+}
+.bd-add-input {
+  max-width: 320px;
+  text-align: left;
+  border-color: var(--line);
+  background: #ffffff;
+}
+.bd-add-type {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  background: #ffffff;
+}
+.bd-add-btn {
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ashley-orange);
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+.bd-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bd-shot-name-ro {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--link);
+  text-align: left;
+  width: 100%;
+}
+.bd-person-readonly {
+  pointer-events: none;
+}
+
+/* ---- Excel-like column resizers ---- */
+.bd-head-cell,
+.bd-subhead .bd-head-cell {
+  position: relative;
+  padding-right: 0.35rem;
+}
+.bd-head-pm .bd-head-label {
+  /* short PM label must never collapse / get covered */
+  min-width: 1.5rem;
+  text-align: center;
+  visibility: visible;
+  opacity: 1;
+}
+.bd-col-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 6;
+}
+.bd-col-resizer::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  left: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background 0.12s ease;
+}
+.bd-col-resizer:hover::after,
+.bd-col-resizer:active::after {
+  background: var(--ashley-orange);
+}
+.bd-board.bd-resizing,
+.bd-board.bd-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* ---- Confirm changes modal ---- */
+.bd-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(32, 28, 24, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+.bd-confirm-modal {
+  width: min(420px, 100%);
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 1.25rem 1.35rem 1.15rem;
+  box-shadow: 0 18px 40px rgba(32, 28, 24, 0.18);
+}
+.bd-confirm-title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+.bd-confirm-body {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.bd-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+/* ---- Excluded filter list ---- */
+.filter-chip-warn.active {
+  background: #fbeaea;
+  border-color: var(--danger, #c73f3f);
+  color: var(--danger, #c73f3f);
+}
+.bd-excluded-table-wrap {
+  overflow: auto;
+  max-height: 60vh;
+}
+.bd-excluded-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.bd-excluded-table th {
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: var(--sand);
+  border-bottom: 1.5px solid var(--ink);
+  padding: 0.55rem 0.75rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.bd-excluded-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--ink);
+}
+.bd-excluded-table tbody tr:hover td {
+  background: #fff6ea;
+}
+.bd-excluded-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bd-excluded-desc {
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-excluded-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.76rem;
+  background: #fbeaea;
+  color: var(--danger, #c73f3f);
+  border: 1px solid #f0c4c4;
+}
+.bd-excluded-reason {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.bd-excluded-footnote {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .bd-board {
+    max-height: none;
+  }
+  .bd-excluded-desc {
+    max-width: 180px;
+  }
+}
+
+/* ---- Data-workspace navigation + focused editing -------------------------- */
+.bd-panel{width:100%;max-width:none}
+.bd-wrap{width:100%;border-radius:12px}
+.bd-board{width:100%;height:clamp(430px,62dvh,790px);max-height:none;overflow:auto;scrollbar-gutter:stable both-edges;scrollbar-width:auto;scrollbar-color:var(--ashley-orange) var(--sand)}
+.bd-board::-webkit-scrollbar{width:14px;height:14px}.bd-board::-webkit-scrollbar-track{background:var(--sand);border-left:1px solid var(--line)}.bd-board::-webkit-scrollbar-thumb{background:var(--ashley-orange);border:3px solid var(--sand);border-radius:999px}.bd-board::-webkit-scrollbar-thumb:hover{background:var(--ashley-orange-deep)}
+.bd-group-title{padding:.6rem .8rem}.bd-cell{min-height:34px;padding-inline:.4rem}.bd-subwrap{padding-top:.45rem;padding-bottom:.55rem}
+.bd-scroll-dock{height:34px;display:grid;grid-template-columns:34px minmax(0,1fr) 34px 44px;align-items:center;gap:6px;padding:4px 7px;background:var(--paper);border-top:1px solid var(--line);position:sticky;bottom:0;z-index:30}
+.bd-bottom-rail{height:22px;overflow-x:scroll;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--ashley-orange) var(--sand)}.bd-bottom-rail::-webkit-scrollbar{height:12px}.bd-bottom-rail::-webkit-scrollbar-track{background:var(--sand);border-radius:999px}.bd-bottom-rail::-webkit-scrollbar-thumb{background:var(--ashley-orange);border:2px solid var(--sand);border-radius:999px}.bd-bottom-rail-inner{height:1px}
+.bd-scroll-arrow{height:26px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font-size:1.15rem;line-height:1;cursor:pointer}.bd-scroll-arrow:hover{border-color:var(--ashley-orange);color:var(--ashley-orange-deep);background:#fff6ea}.bd-scroll-position{font:600 .66rem var(--font-mono);color:var(--ink-soft);text-align:center}
+.bd-row-editing{box-shadow:inset 0 0 0 2px rgba(244,130,10,.45);background:#fff8ee!important}.bd-row-editing .bd-input,.bd-row-editing .bd-pill-select{background:#fff;border-color:rgba(244,130,10,.4)}
+.bd-shot-editor{position:relative;width:100%;min-width:0}.bd-shot-editor .bd-shot-name{position:relative;z-index:2;background:transparent}.bd-shot-suggestion{position:absolute;left:.4rem;right:.4rem;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;font-family:var(--font-mono);font-weight:600;font-size:.8rem;white-space:nowrap;overflow:hidden;color:#a99e90}.bd-shot-suggestion-prefix{visibility:hidden}.bd-shot-suggestion-tip{position:absolute;z-index:50;top:calc(100% + 5px);left:0;max-width:360px;padding:.38rem .55rem;border:1px solid var(--line);border-radius:7px;background:var(--ink);color:#fff;font-size:.68rem;box-shadow:0 8px 22px rgba(32,28,24,.18);white-space:nowrap}.bd-shot-suggestion-tip strong{color:#ffb35f}.bd-shot-suggestion-tip span{font-family:var(--font-mono);margin-left:.25rem}
+@media(max-width:900px){.bd-board{height:60dvh}.bd-group-title{position:sticky;left:0;width:100%}}
+@media(max-width:600px){.bd-board{height:58dvh;font-size:.76rem}.bd-group-title{font-size:.92rem;padding:.55rem .7rem}.bd-cell{min-height:32px;padding-inline:.35rem}.bd-subwrap{padding-left:30px}.bd-scroll-dock{grid-template-columns:30px minmax(0,1fr) 30px 38px}}
+
+/* ---- Final scrollbar behavior ---------------------------------------------
+   Exactly ONE horizontal scrollbar, owned by the Shot-list board itself.
+   It starts/ends with the Shot-list box. No page-wide horizontal scrollbar
+   and no duplicate custom navigation rail. */
+.bd-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+.bd-board {
+  width: 100%;
+  max-width: 100%;
+  height: clamp(430px, 62dvh, 790px);
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: var(--ashley-orange) var(--sand);
+}
+.bd-scroll-dock,
+.bd-bottom-rail,
+.bd-scroll-arrow,
+.bd-scroll-position {
+  display: none !important;
+}
+.bd-board::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+.bd-board::-webkit-scrollbar-track {
+  background: var(--sand);
+}
+.bd-board::-webkit-scrollbar-thumb {
+  background: var(--ashley-orange);
+  border: 2px solid var(--sand);
+  border-radius: 999px;
+}
+.bd-board::-webkit-scrollbar-thumb:hover {
+  background: var(--ashley-orange-deep);
+}
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* ---- Parent -> child hierarchy flow ---------------------------------------
+   Tighter indentation plus Monday-style connector. */
+.bd-subwrap {
+  position: relative;
+  padding-left: 30px;
+  padding-top: 6px;
+  padding-bottom: 9px;
+}
+
+/* vertical branch from the expanded parent */
+.bd-subwrap::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: -1px;
+  bottom: 18px;
+  width: 2px;
+  background: var(--ashley-orange);
+  border-radius: 2px;
+}
+
+/* elbow into the child table */
+.bd-subwrap::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 18px;
+  width: 15px;
+  height: 2px;
+  background: var(--ashley-orange);
+  border-radius: 0 2px 2px 0;
+}
+
+.bd-sub {
+  border-left-width: 2px;
+}
+
+/* make the parent itself visually feed the connector */
+.bd-parent.open .bd-sticky0 {
+  position: sticky;
+}
+.bd-parent.open .bd-sticky0::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  bottom: -7px;
+  width: 2px;
+  height: 8px;
+  background: var(--ashley-orange);
+}
+
+@media (max-width: 600px) {
+  .bd-subwrap {
+    padding-left: 22px;
+  }
+  .bd-subwrap::before {
+    left: 10px;
+  }
+  .bd-subwrap::after {
+    left: 10px;
+    width: 12px;
+  }
+  .bd-parent.open .bd-sticky0::after {
+    left: 10px;
+  }
+}
+
+/* ---- Parent / child right-edge alignment ----------------------------------
+   The expanded shotlist can be wider than the parent columns. Stretch every
+   parent/header row to the widest rendered child table so the orange/right
+   edge finishes on one clean vertical line instead of leaving a white void. */
+.bd-table-lock {
+  min-width: 100%;
+  width: max-content;
+}
+.bd-parent,
+.bd-head {
+  min-width: 100%;
+}
+.bd-subwrap {
+  min-width: 100%;
+  box-sizing: border-box;
+}
+.bd-sub {
+  min-width: calc(100% - 30px);
+}
+/* Fill any remaining width with the row background, so parent and child share
+   a visually continuous right boundary even where their column sets differ. */
+.bd-parent,
+.bd-head,
+.bd-subrow,
+.bd-subhead {
+  background-clip: padding-box;
+}
+
+@media (max-width: 600px) {
+  .bd-sub {
+    min-width: calc(100% - 22px);
+  }
+}
+
+/* ========================================================================== 
+   FINAL hierarchy + width correction
+   Previous rules still had the old 104px structural spacer/sticky offsets.
+   These are explicit final overrides after removing .bd-sub-pad in TSX.
+   ========================================================================== */
+
+/* No large left gutter: child begins only 26px in from parent edge. */
+.bd-subwrap {
+  display: block;
+  position: relative;
+  padding: 6px 0 9px 26px !important;
+  min-width: 100%;
+  width: 100%;
+  background: var(--paper);
+}
+.bd-sub-pad {
+  display: none !important;
+}
+
+/* Monday-style tree: one vertical line with a short elbow touching child. */
+.bd-subwrap::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 0;
+  bottom: 18px;
+  width: 2px;
+  background: var(--ashley-orange);
+  border-radius: 2px;
+  z-index: 6;
+}
+.bd-subwrap::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 28px;
+  width: 14px;
+  height: 2px;
+  background: var(--ashley-orange);
+  border-radius: 2px;
+  z-index: 6;
+}
+
+/* Child consumes the complete remaining board width. No white strip on right. */
+.bd-sub {
+  width: calc(100% - 26px) !important;
+  min-width: calc(100% - 26px) !important;
+  max-width: none;
+  margin: 0;
+}
+
+/* Sticky child columns are now measured from the BOARD edge: 26px indent +
+   the 76px child Edit column. This also fixes the old 104/180px ghost gap. */
+.bd-sub-edit-head,
+.bd-sub-edit-cell {
+  left: 26px !important;
+}
+.bd-sticky-sub,
+.bd-row.bd-subhead .bd-sticky-sub {
+  left: 102px !important;
+}
+
+/* Parent/header/child all use the shared JS minWidth; force each row to paint
+   through that entire width, including its flexible trailing track. */
+.bd-head,
+.bd-parent,
+.bd-subhead,
+.bd-subrow {
+  width: 100% !important;
+  min-width: inherit;
+}
+
+/* Parent branch connects downward to the same tree x-position. */
+.bd-parent.open .bd-sticky0::after {
+  left: 11px !important;
+  bottom: -8px;
+  height: 9px;
+}
+
+@media (max-width: 600px) {
+  .bd-subwrap {
+    padding-left: 20px !important;
+  }
+  .bd-subwrap::before { left: 9px; }
+  .bd-subwrap::after { left: 9px; width: 11px; }
+  .bd-sub { width: calc(100% - 20px) !important; min-width: calc(100% - 20px) !important; }
+  .bd-sub-edit-head,
+  .bd-sub-edit-cell { left: 20px !important; }
+  .bd-sticky-sub,
+  .bd-row.bd-subhead .bd-sticky-sub { left: 96px !important; }
+  .bd-parent.open .bd-sticky0::after { left: 8px !important; }
+}
+
+/* ========================================================================== 
+   Tree branches for EVERY child + exact shared right edge
+   ========================================================================== */
+
+/* Do not use the old one-off elbow on the wrapper. Each child owns a branch. */
+.bd-subwrap::after {
+  display: none !important;
+}
+
+/* The trunk sits in the 26px hierarchy gutter. */
+.bd-subwrap::before {
+  left: 12px !important;
+  top: 0 !important;
+  bottom: 18px !important;
+}
+
+/* Every shot/subitem gets a horizontal branch from the trunk into the row. */
+.bd-tree-child {
+  position: relative;
+}
+.bd-tree-child::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 14px;
+  height: 2px;
+  transform: translateY(-1px);
+  background: var(--ashley-orange);
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* The wrapper's left padding is hierarchy space only. The child table itself
+   keeps the SAME exact shared pixel width as the parent. This is intentional:
+   the child therefore extends 26px farther to the right, and sharedTableWidth
+   in TSX sets BOTH tables to the widest natural column total. No blank strip. */
+.bd-subwrap {
+  width: max-content !important;
+  min-width: 100% !important;
+  padding: 6px 0 9px 26px !important;
+}
+.bd-sub {
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* Undo previous percentage-width overrides. Exact width is supplied inline by
+   ShortlistBoard.tsx from sharedTableWidth. */
+.bd-table-lock,
+.bd-head,
+.bd-parent,
+.bd-subhead,
+.bd-subrow {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .bd-subwrap {
+    padding-left: 20px !important;
+  }
+  .bd-tree-child::before {
+    left: -11px;
+    width: 11px;
+  }
+}
+
+/* ---- Branch visibility correction ----------------------------------------
+   Each generated child row now carries .bd-tree-child. Allow the branch to
+   protrude into the hierarchy gutter instead of being clipped by the row. */
+.bd-sub {
+  overflow: visible !important;
+}
+.bd-subrow.bd-tree-child,
+.bd-add.bd-tree-child {
+  overflow: visible !important;
+  isolation: isolate;
+}
+.bd-subrow.bd-tree-child::before,
+.bd-add.bd-tree-child::before {
+  display: block !important;
+  content: "" !important;
+  position: absolute;
+  left: -14px !important;
+  top: 50% !important;
+  width: 14px !important;
+  height: 2px !important;
+  transform: translateY(-1px);
+  background: var(--ashley-orange) !important;
+  z-index: 30 !important;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .bd-subrow.bd-tree-child::before,
+  .bd-add.bd-tree-child::before {
+    left: -11px !important;
+    width: 11px !important;
+  }
+}
+
+/* ========================================================================== 
+   Sticky-header occlusion fix
+   While the board scrolls vertically, child rows/connectors must never paint
+   through the sticky parent header. Give sticky layers opaque backgrounds and
+   a stacking order above every tree connector/cell.
+   ========================================================================== */
+.bd-head {
+  z-index: 120 !important;
+  background: var(--sand) !important;
+  isolation: isolate;
+}
+.bd-head .bd-cell,
+.bd-head .bd-sticky0,
+.bd-head .bd-sticky1 {
+  z-index: 121 !important;
+  background: var(--sand) !important;
+}
+
+/* Expanded child header stays under the main parent header, but over child rows. */
+.bd-subhead {
+  position: sticky;
+  top: 38px;
+  z-index: 100 !important;
+  background: var(--sand) !important;
+  isolation: isolate;
+}
+.bd-subhead .bd-cell,
+.bd-subhead .bd-sub-edit-head,
+.bd-subhead .bd-sticky-sub {
+  z-index: 101 !important;
+  background: var(--sand) !important;
+}
+
+/* Connectors stay behind both sticky headers. */
+.bd-subwrap::before,
+.bd-subrow.bd-tree-child::before,
+.bd-add.bd-tree-child::before,
+.bd-parent.open .bd-sticky0::after {
+  z-index: 20 !important;
+}
+.bd-subrow {
+  z-index: 10;
+}
+
+/* Solid mask immediately beneath the main header prevents a 1px anti-alias
+   seam from showing orange connector/text as rows pass underneath it. */
+.bd-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+/* ========================================================================== 
+   Sticky gap mask
+   The child table header is sticky below the parent header. During vertical
+   scrolling there must be NO transparent band between those two layers where
+   the moving shot rows can show through.
+   ========================================================================== */
+.bd-head {
+  --parent-sticky-h: 38px;
+}
+.bd-subhead {
+  top: var(--parent-sticky-h, 38px) !important;
+  margin-top: 0 !important;
+}
+/* Extend the child header background upward to meet the parent header exactly. */
+.bd-subhead::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  height: 8px;
+  background: var(--sand);
+  z-index: -1;
+  pointer-events: none;
+}
+/* The table's normal subwrap top padding is useful when stationary, but the
+   sticky layer itself must cover that padding while rows pass behind it. */
+.bd-subhead {
+  box-shadow: 0 -8px 0 var(--sand), 0 2px 0 var(--line);
+}
+/* Moving row content/connectors never outrank either sticky header. */
+.bd-subrow,
+.bd-subrow .bd-cell,
+.bd-tree-child,
+.bd-tree-child::before,
+.bd-subwrap::before {
+  z-index: 5 !important;
+}
+.bd-subhead,
+.bd-subhead .bd-cell {
+  z-index: 110 !important;
+}
+.bd-head,
+.bd-head .bd-cell {
+  z-index: 130 !important;
+}
